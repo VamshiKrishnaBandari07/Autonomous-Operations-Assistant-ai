@@ -1,241 +1,65 @@
 # OpsFlow AI
 
-**Autonomous AI Operations Platform**
+A workspace for turning company policies and meeting notes into everyday operations tasks. Search a handbook, review suggested follow-ups, and assign onboarding work from one dashboard.
 
-An AI-powered operations assistant that combines **LLM agents**, **Retrieval-Augmented Generation (RAG)**, and **workflow automation** to make business processes faster and smarter.
+[Browser demo](frontend/workspace/index.html) · [API answer preview](docs/assistant.png) · [Streamlit and integration guide](docs/streamlit-guide.md) · [License](LICENSE)
 
-Built during an MSc Artificial Intelligence journey to apply AI beyond traditional models — targeting roles in **AI Innovation**, **AI Automation**, and intelligent business systems.
+![OpsFlow workspace with a policy search box, editable tasks and a weekly activity chart based on sample data](docs/workspace.png)
 
----
+## Try it in a minute
 
-## Overview
+1. Open [index.html](frontend/workspace/index.html) on GitHub and click **Download raw file**. Open the downloaded HTML in a browser. The dashboard includes its fonts, icons and sample data.
+2. Choose **Leave policy**. The assistant retrieves the handbook passage about 25 days of annual leave for full-time employees.
+3. Open **Meetings → Extract follow-ups**. Deselect anything you don't want and click **Add selected tasks**. Select a task title to change its owner or due date.
+4. Open **Onboarding → Add person** to create a four-task checklist. Complete a task and inspect **Analytics**.
 
-Operations teams spend valuable time on repetitive work: searching documents, answering common questions, managing onboarding, and coordinating tasks across platforms.
+This standalone demo uses keyword search and rule-based meeting extraction. It runs without API keys. Changes are stored in the current browser when local storage is available. Use **Settings → Reset sample workspace** to start over. Use fictional data only.
 
-OpsFlow AI addresses that with specialist agents, document intelligence, and automation hooks.
+## Run the FastAPI demo
 
----
-
-## Problem
-
-- Policy and handbook knowledge is scattered across files  
-- Meeting follow-ups rarely become owned tasks  
-- Onboarding requires manual emails, checklists, and HR coordination  
-- Teams lack clear visibility into automation impact  
-
-## Solution
-
-OpsFlow AI provides:
-
-1. **Specialist LLM agents** — Knowledge, Task, Meeting, Reporting, Onboarding  
-2. **RAG** over company documents with citations and confidence scores  
-3. **Workflow automation** via n8n (or simulated demo mode without Slack/SMTP credentials)  
-
----
-
-## Key capabilities
-
-| Capability | What it does |
-|---|---|
-| **Knowledge Q&A (RAG)** | Answers company policy questions with document citations |
-| **Task automation** | Converts conversations and meeting notes into structured tasks with priorities and owners |
-| **Employee onboarding** | Welcome email → accounts checklist → HR tasks → notification |
-| **Meeting intelligence** | Summary, key decisions, and action items |
-| **Operational analytics** | Queries solved, tasks created, estimated hours saved |
-
-**Try this demo prompt:** *How many annual leave days do employees receive?*  
-→ Answer grounded in `demo_data/employee_handbook.txt` (**25 days**) with citations.
-
----
-
-## Technology stack
-
-**Python · FastAPI · Streamlit · LangChain · LangGraph · RAG · ChromaDB · SQLAlchemy · n8n Automation · Docker**
-
-| Layer | Tools |
-|---|---|
-| UI | Streamlit, Plotly |
-| API | FastAPI, Pydantic, SQLAlchemy |
-| AI | LangChain agents, optional LangGraph router, OpenAI (optional offline heuristics) |
-| RAG | Text chunking, embeddings, ChromaDB / in-memory vector store |
-| Automation | n8n webhooks + DEMO_MODE simulator |
-| Deploy | Docker, Procfile, render.yaml |
-
----
-
-## High-level architecture
-
-Matches the product story shared publicly:
-
-```
-User → AI Interface → FastAPI → AI Agents → RAG Pipeline → Vector Database → Automation Workflows
-```
-
-```
-User
-  │
-Streamlit UI
-  │
-FastAPI
-  │
-AI Agents (LangChain / LangGraph)
-  │
-RAG Pipeline
-  │
-Vector Database (Chroma / memory)
-  │
-n8n Automation (live or DEMO simulated)
-```
-
-```mermaid
-flowchart LR
-  U[User] --> UI[Streamlit UI]
-  UI --> API[FastAPI]
-  API --> AG[AI Agents]
-  AG --> RAG[RAG Pipeline]
-  RAG --> V[(Vector Database)]
-  API --> N8N[Automation Workflows]
-```
-
----
-
-## AI agent workflow
-
-### Employee onboarding
-
-```
-Employee Added
-     ↓
-AI Agent (welcome email)
-     ↓
-n8n Workflow (accounts checklist)
-     ↓
-Task Agent (HR tasks)
-     ↓
-Notification (Slack-style message)
-```
-
-### Policy question
-
-```
-User question → Knowledge Agent → retrieve chunks → grounded answer + citations + confidence
-```
-
-### Agents in the codebase
-
-| Agent | Module | Responsibility |
-|---|---|---|
-| Knowledge | `backend/agents/knowledge_agent.py` | Document search + RAG answers |
-| Task | `backend/agents/task_agent.py` | Structured operational tasks |
-| Meeting | `backend/agents/meeting_agent.py` | Summaries + action items |
-| Reporting | `backend/agents/reporting_agent.py` | Ops insights / weekly reports |
-| Onboarding | `backend/agents/onboarding_agent.py` | Welcome email + checklist |
-
-Orchestration: `backend/agents/orchestrator.py` (LangChain routing; optional LangGraph graph helper).
-
----
-
-## Streamlit product UI
-
-Launch: `streamlit run frontend/streamlit_app.py`
-
-| Page | Purpose |
-|---|---|
-| Chat with Operations AI | RAG Q&A with citations and confidence |
-| Document Upload | Index PDF / DOCX / TXT into the knowledge base |
-| Task Management | Create, update, and track operational tasks |
-| Meeting Summarisation | Transcript → summary, decisions, tasks |
-| Employee Onboarding | New-hire pipeline demo |
-| Analytics Dashboard | Automation impact metrics |
-| System Settings | Runtime config (secrets stay in `.env`) |
-
----
-
-## Demo mode
-
-With `DEMO_MODE=true` (default in `.env.example`):
-
-- Loads fictional **OpsFlow Technologies** sample documents from `demo_data/`
-- Seeds sample tasks / employees
-- Simulates n8n workflows (no real Slack/email credentials required)
-- Keeps API keys in environment variables only
-
----
-
-## Project structure
-
-```
-frontend/                 Streamlit AI interface
-backend/
-  api/                    FastAPI routes
-  agents/                 LLM agents + orchestrator
-  rag/                    RAG pipeline + vector store
-  services/               Business logic + n8n hooks
-  demo/                   Public demo seeding
-demo_data/                Handbook, policy, transcript, sample tasks
-automation/n8n_workflows/ Importable n8n JSON
-tests/                    Pytest suite
-```
-
----
-
-## Local setup
+Use Python 3.12 from the repository root. The first installation requires internet access.
 
 ```bash
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-copy .env.example .env
-
-uvicorn backend.main:app --reload --port 8000
-streamlit run frontend/streamlit_app.py
 ```
 
-| Service | URL |
-|---|---|
-| Streamlit UI | http://localhost:8501 |
-| API docs | http://localhost:8000/docs |
-| Health | http://localhost:8000/api/v1/health |
-
-Login: `admin` / value of `ADMIN_PASSWORD` in `.env` (never hardcode secrets in the UI).
-
----
-
-## Deployment
+Activate with `source .venv/bin/activate` on macOS or Linux, or `.venv\Scripts\activate.bat` in Windows Command Prompt.
 
 ```bash
-docker compose up --build
+python -m pip install -r requirements-demo.txt
+python run_demo.py
 ```
 
-Also ready for Railway / Render (`Procfile`, `render.yaml`, Docker `PORT` support).
+Open [the workspace](http://127.0.0.1:8766/workspace) on the same computer. Type **How many annual leave days do employees receive?** and click **Ask backend**. This sends the question to `POST /api/v1/chat`. The API retrieves sample document passages and returns source information. Pressing Enter uses local search instead.
 
-Production checklist:
+[API explorer](http://127.0.0.1:8766/docs) · [Health check](http://127.0.0.1:8766/api/v1/health)
 
+| Feature | Where it runs |
+| --- | --- |
+| Tasks, onboarding, activity chart and meeting review | Browser, using sample data and your edits |
+| TXT and Markdown imports | Browser storage, searchable locally |
+| Ask backend | FastAPI, seeded knowledge base, in-memory retrieval and SQLite |
+| Optional LLM and n8n integrations | Separate configuration described in the [integration guide](docs/streamlit-guide.md) |
+
+The launcher binds to loopback, enables demo authentication bypass, and disables OpenAI and n8n. Keep it local. It does not send invitations, provision real accounts or synchronize browser tasks with the API. Sample counts illustrate the UI and are not business results. The original Streamlit client remains available for the wider API workflows.
+
+## Run tests
+
+In the activated environment, run:
+
+```bash
+python -m pip install pytest pytest-asyncio pytest-cov
+python -m pytest -q
 ```
-DEMO_MODE=false
-DEMO_AUTH_BYPASS=false
-N8N_ENABLED=true
-VECTOR_STORE=chroma
-APP_DEBUG=false
-SECRET_KEY=<strong-random>
-ADMIN_PASSWORD=<strong-password>
-```
 
----
+The tests exercise API routes, agent behavior, seeded data, onboarding and workspace delivery. For a manual browser check, complete the walkthrough above, refresh the page, and verify the new tasks are still visible.
 
-## Safety
+## Project layout
 
-- No real company data in `demo_data/`  
-- Demo workflows do not require Slack/SMTP  
-- Secrets via environment variables only  
-- `.env` is gitignored  
+- [Workspace](frontend/workspace/index.html) contains the standalone responsive interface.
+- [Backend](backend) contains FastAPI routes, agents, retrieval and database services.
+- [Demo data](demo_data) includes the sample handbook, policies and meeting transcript.
+- [Automation](automation/n8n_workflows) includes optional n8n workflows.
+- [Tests](tests) contains the pytest suite.
 
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+The workspace embeds Inter and Lucide with their license notices. Contributions are welcome through [pull requests](CONTRIBUTING.md).

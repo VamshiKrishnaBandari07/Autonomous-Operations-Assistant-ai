@@ -39,3 +39,12 @@ def test_rag_answers_annual_leave(client):
     body = chat.json()
     assert body["agent_type"] == "knowledge"
     assert "25" in body["reply"] or body["citations"]
+
+
+def test_workspace_is_self_contained(client):
+    response = client.get("/workspace")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "Ask backend" in response.text
+    assert "OpsFlow" in response.text
+    assert "<script src=" not in response.text
