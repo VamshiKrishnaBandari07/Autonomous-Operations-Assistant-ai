@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from backend.api import api_router
 from backend.core.config import get_settings
@@ -86,6 +86,13 @@ def create_app() -> FastAPI:
         logger.exception("Unhandled error")
         detail = str(exc) if settings.app_debug or settings.demo_mode else "Internal server error"
         return JSONResponse(status_code=500, content={"detail": detail})
+
+    @app.get("/workspace", include_in_schema=False)
+    def workspace():
+        return FileResponse(
+            Path(__file__).resolve().parents[1] / "frontend" / "workspace" / "index.html",
+            media_type="text/html",
+        )
 
     @app.get("/")
     def root():
